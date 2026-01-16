@@ -9,6 +9,8 @@ interface SelectInputProps {
 }
 
 export function SelectInput({ label, value, onChange, options, placeholder }: SelectInputProps) {
+  const hasError = !value || value === '';
+  
   return (
     <div>
       <label className="block text-sm mb-2">{label}</label>
@@ -16,7 +18,7 @@ export function SelectInput({ label, value, onChange, options, placeholder }: Se
         <select
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="w-full bg-[#2a2a2a] px-4 py-3 rounded-md outline-none appearance-none cursor-pointer"
+          className={`w-full bg-[#2a2a2a] px-4 py-3 rounded-md outline-none appearance-none cursor-pointer ${hasError ? 'ring-2 ring-red-500' : ''}`}
         >
           {placeholder && (
             <option value="" disabled>
@@ -31,6 +33,9 @@ export function SelectInput({ label, value, onChange, options, placeholder }: Se
         </select>
         <ChevronDown className="w-5 h-5 absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
       </div>
+      {hasError && (
+        <p className="text-red-500 text-sm mt-1">This field is required</p>
+      )}
     </div>
   );
 }

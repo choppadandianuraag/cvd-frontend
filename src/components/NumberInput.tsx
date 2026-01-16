@@ -9,7 +9,27 @@ interface NumberInputProps {
   placeholder?: string;
 }
 
+const getValidationError = (value: number | string, min: number, max: number): string | null => {
+  if (value === '' || value === null || value === undefined) {
+    return 'This field is required';
+  }
+  const numValue = typeof value === 'string' ? parseFloat(value) : value;
+  if (isNaN(numValue)) {
+    return 'Please enter a valid number';
+  }
+  if (numValue <= min) {
+    return `Value must be greater than ${min}`;
+  }
+  if (numValue >= max) {
+    return `Value must be less than ${max}`;
+  }
+  return null;
+};
+
 export function NumberInput({ label, value, onChange, min = 0, max = 1000, placeholder }: NumberInputProps) {
+  const validationError = getValidationError(value, min, max);
+  const hasError = validationError !== null;
+
   const decrement = () => {
     const currentValue = typeof value === 'string' ? (parseInt(value) || 0) : value;
     if (currentValue > min) {
@@ -41,19 +61,19 @@ export function NumberInput({ label, value, onChange, min = 0, max = 1000, place
   };
 
   const handleBlur = () => {
-    // Validate and clamp on blur
+    // Validate on blur
     const numValue = typeof value === 'string' ? parseFloat(value) : value;
     if (isNaN(numValue) || value === '') {
       onChange(0);
     } else {
-      onChange(Math.min(max, Math.max(min, Math.round(numValue))));
+      onChange(Math.round(numValue));
     }
   };
 
   return (
     <div>
       <label className="block text-sm mb-2">{label}</label>
-      <div className="flex items-center bg-[#2a2a2a] rounded-md">
+      <div className={`flex items-center bg-[#2a2a2a] rounded-md ${hasError ? 'ring-2 ring-red-500' : ''}`}>
         <input
           type="text"
           value={value}
@@ -77,6 +97,9 @@ export function NumberInput({ label, value, onChange, min = 0, max = 1000, place
           <Plus className="w-4 h-4" />
         </button>
       </div>
+      {hasError && (
+        <p className="text-red-500 text-sm mt-1">{validationError}</p>
+      )}
     </div>
   );
 }

@@ -26,9 +26,31 @@ export function PredictionForm({ onPredict }: PredictionFormProps) {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
+  const validateForm = () => {
+    const { age, gender, height, weight, ap_hi, ap_lo, cholesterol, gluc, smoke, alco, active } = formData;
+    
+    // Check if all fields are filled
+    if (!gender || !smoke || !alco || !active) return false;
+    
+    // Validate numeric fields
+    if (!age || age <= 0 || age >= 120) return false;
+    if (!height || height <= 0 || height >= 250) return false;
+    if (!weight || weight <= 0 || weight >= 300) return false;
+    if (!ap_hi || ap_hi <= 0 || ap_hi >= 250) return false;
+    if (!ap_lo || ap_lo <= 0 || ap_lo >= 200) return false;
+    if (!cholesterol || cholesterol < 100 || cholesterol >= 400) return false;
+    if (!gluc || gluc < 50 || gluc >= 300) return false;
+    
+    return true;
+  };
+
+  const isFormValid = validateForm();
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onPredict(formData);
+    if (isFormValid) {
+      onPredict(formData);
+    }
   };
 
   return (
@@ -152,7 +174,12 @@ export function PredictionForm({ onPredict }: PredictionFormProps) {
 
       <button
         type="submit"
-        className="w-full bg-white text-black py-3 px-6 rounded-md font-medium hover:bg-gray-200 transition-colors mt-8"
+        disabled={!isFormValid}
+        className={`w-full py-3 px-6 rounded-md font-medium transition-colors mt-8 ${
+          isFormValid 
+            ? 'bg-white text-black hover:bg-gray-200' 
+            : 'bg-gray-600 text-gray-400 cursor-not-allowed'
+        }`}
       >
         Predict
       </button>
